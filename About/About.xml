@@ -5,7 +5,9 @@
 	<supportedVersions>
 		<li>1.5</li>
 		<li>1.6</li>
-	`n        <li>1.7</li>`n    </supportedVersions>
+	
+        <li>1.7</li>
+    </supportedVersions>
 	<packageId>Aotrs.Faction</packageId>
 	<modIconPath IgnoreIfNoMatchingField="True">AotrsFactionModIcon</modIconPath>
     <modDependencies>
@@ -73,4 +75,5 @@
 	</incompatibleWith>
     <description>Add Aotrs-built xenotyopes</description>
 </ModMetaData>
+
 
