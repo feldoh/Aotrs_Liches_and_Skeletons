@@ -1,17 +1,24 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <OutputType>Library</OutputType>
-	<ProjectGuid>{322A4862-6C7B-4DCF-AAB1-054929E418F7}</ProjectGuid>
+    <ProjectGuid>{322A4862-6C7B-4DCF-AAB1-054929E418F7}</ProjectGuid>
     <AllowedReferenceRelatedFileExtensions>None</AllowedReferenceRelatedFileExtensions>
     <LangVersion>latest</LangVersion>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>../Assemblies/</OutputPath>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ModName>$(MSBuildProjectName)</ModName>
-    <SteamModsPath>$(RIMWORLD_STEAM_MODS_PATH)</SteamModsPath>
+    <!-- RimWorld 1.7 ships Assembly-CSharp.dll/UnityStubs.dll/Waylith.dll flat
+         in the install root. Default RimworldPath is relative to this project
+         (1.7/src -> mod root -> Mods -> RimWorld), overridable via RIMWORLD_PATH. -->
+    <RimworldPath Condition=" '$(RIMWORLD_PATH)' == '' ">../../../../</RimworldPath>
+    <RimworldPath Condition=" '$(RIMWORLD_PATH)' != '' ">$(RIMWORLD_PATH)</RimworldPath>
+    <SteamModsPath Condition=" '$(SteamModsPath)' == '' AND '$(STEAM_MODS_PATH)' != '' ">$(STEAM_MODS_PATH)</SteamModsPath>
+    <SteamModsPath Condition=" '$(SteamModsPath)' == '' AND '$(RIMWORLD_STEAM_MODS_PATH)' != '' ">$(RIMWORLD_STEAM_MODS_PATH)</SteamModsPath>
     <SteamPath>$(RIMWORLD_STEAM_PATH)</SteamPath>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -25,38 +32,28 @@
     <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
-      <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../RimWorldWin64_Data/Managed/Assembly-CSharp.dll</HintPath>
+    <Reference Include="Assembly-CSharp" Condition="Exists('$(RimworldPath)/Assembly-CSharp.dll')">
+      <HintPath>$(RimworldPath)/Assembly-CSharp.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
-      <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../RimWorldWin64_Data/Managed/UnityEngine.CoreModule.dll</HintPath>
+    <Reference Include="UnityStubs" Condition="Exists('$(RimworldPath)/UnityStubs.dll')">
+      <HintPath>$(RimworldPath)/UnityStubs.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="UnityEngine.TextRenderingModule">
-      <HintPath Condition="Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data/Managed/UnityEngine.TextRenderingModule.dll</HintPath>
-      <HintPath Condition="!Exists('D:/SteamLibrary/steamapps/common/RimWorld/RimWorldWin64_Data')">../../../RimWorldWin64_Data/Managed/UnityEngine.TextRenderingModule.dll</HintPath>
+    <Reference Include="Waylith" Condition="Exists('$(RimworldPath)/Waylith.dll')">
+      <HintPath>$(RimworldPath)/Waylith.dll</HintPath>
       <Private>False</Private>
     </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('$(RimworldPath)/Assembly-CSharp.dll')">
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7-*" />
   </ItemGroup>
   <ItemGroup>
-    <Content Condition="Exists('../../../Data')" Include="../../../Data/**/*">
-      <Link>Attached/Rimworld/%(RecursiveDir)/%(FileName)%(Extension)</Link>
-      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Lib.Harmony" Version="2.*" ExcludeAssets="runtime" />
-    <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
-  </ItemGroup>
-  <ItemGroup Condition="'@(Reference->WithMetadataValue('Identity', 'Assembly-CSharp')->Metadata('HintPath')->Exists())' == ''">
-    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6-*" />
+    <PackageReference Include="Lib.Harmony" Version="3.*-*" ExcludeAssets="runtime" />
   </ItemGroup>
   <PropertyGroup>
     <StartAction>Program</StartAction>
-    <StartProgram>$(SolutionDir)../../../../RimWorldWin64.exe</StartProgram>
+    <StartProgram>$(RimworldPath)/RimWorld.exe</StartProgram>
   </PropertyGroup>
   <ItemGroup>
     <ReleaseFiles Include="../../1.*/**" Exclude="../../1.*/Source/**" />
